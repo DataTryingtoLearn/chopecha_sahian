@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Sahian ✈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#b5462f;
+    --accent-soft:#c97a5f;
+    --paper:#f1e6cf;
+    --paper-2:#e7d8b8;
+    --ink:#2c2218;
+    --ink-soft:#6f6149;
+    --teal:#2f6d6a;
+    --desk-1:#241c16;
+    --desk-2:#3a2c20;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(140% 90% at 50% -10%, #4a3826 0%, var(--desk-2) 38%, var(--desk-1) 100%);
+    color:var(--ink);
+    font-family:'Cormorant Garamond',serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  /* faint flight-path arc behind everything */
+  .skyline{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;}
+
+  #root{position:relative;z-index:1;}
+
+  .stage{max-width:560px;margin:0 auto;padding:46px 18px 70px;}
+
+  /* ---------- typography helpers ---------- */
+  .osw{font-family:'Oswald',sans-serif;}
+  .mono{font-family:'Special Elite',monospace;}
+  .hand{font-family:'Caveat',cursive;}
+  .serif{font-family:'Cormorant Garamond',serif;}
+  .tk-label{font-family:'Special Elite',monospace;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-soft);display:block;}
+  .tk-val{font-family:'Special Elite',monospace;font-size:15px;color:var(--ink);letter-spacing:.5px;line-height:1.15;}
+
+  /* ---------- paper card ---------- */
+  .paper{
+    position:relative;
+    background:
+      repeating-linear-gradient(92deg, #00000005 0 2px, transparent 2px 5px),
+      linear-gradient(168deg, var(--paper) 0%, var(--paper-2) 100%);
+    border-radius:7px;
+    box-shadow:
+      0 1px 0 #ffffff66 inset,
+      0 30px 55px -22px rgba(0,0,0,.6),
+      0 4px 10px -4px rgba(0,0,0,.4);
+  }
+  .paper::after{ /* paper grain */
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    mix-blend-mode:multiply;opacity:.6;
+  }
+
+  /* airmail border */
+  .airmail{
+    position:absolute;left:0;right:0;height:7px;
+    background:repeating-linear-gradient(45deg,
+      var(--accent) 0 9px, #f4efe2 9px 18px, var(--teal) 18px 27px, #f4efe2 27px 36px);
+    opacity:.85;
+  }
+  .airmail.top{top:0;border-radius:7px 7px 0 0;}
+  .airmail.bot{bottom:0;border-radius:0 0 7px 7px;}
+
+  /* ---------- boarding pass ---------- */
+  .pass{margin-top:8px;}
+  .pass-body{padding:22px 22px 16px;}
+  .pass-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+    border-bottom:1.5px dashed #00000026;padding-bottom:12px;}
+  .airline{font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;letter-spacing:.5px;line-height:.95;text-transform:uppercase;}
+  .airline small{display:block;font-family:'Special Elite',monospace;font-size:8.5px;letter-spacing:2px;color:var(--ink-soft);font-weight:400;margin-top:3px;}
+  .class-badge{font-family:'Special Elite',monospace;font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;
+    border:1.5px solid var(--accent);color:var(--accent);border-radius:3px;padding:4px 7px;white-space:nowrap;}
+
+  .route{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 6px;}
+  .route .code{font-family:'Oswald',sans-serif;font-weight:600;font-size:34px;line-height:1;}
+  .route .city{font-family:'Special Elite',monospace;font-size:8.5px;letter-spacing:1.5px;text-align:center;color:var(--ink-soft);margin-top:4px;text-transform:uppercase;}
+  .route .mid{flex:1;display:flex;align-items:center;color:var(--accent);max-width:120px;}
+  .route .mid .l{flex:1;border-top:2px dotted var(--accent);}
+  .route .mid .pl{font-size:18px;margin:0 2px;transform:translateY(-1px);}
+
+  .dest-wrap{text-align:center;margin:12px 0 4px;}
+  .dest{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(38px,12.5vw,58px);line-height:.9;letter-spacing:1px;text-transform:uppercase;color:var(--ink);}
+  .dest .flap{display:block;}
+
+  .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin-top:18px;}
+  .field-2{grid-column:span 2;}
+
+  .photo-id{width:62px;height:76px;flex:none;border:2px solid var(--ink);border-radius:3px;overflow:hidden;}
+
+  .barcode-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px;}
+  .barcode{height:46px;flex:1;background:repeating-linear-gradient(90deg,
+     var(--ink) 0 2px, transparent 2px 3px, var(--ink) 3px 6px, transparent 6px 8px, var(--ink) 8px 11px, transparent 11px 13px);
+     opacity:.85;}
+  .barcode-no{font-family:'Special Elite',monospace;font-size:9px;letter-spacing:2px;color:var(--ink-soft);white-space:nowrap;}
+
+  /* perforation + stub */
+  .perf{position:relative;height:24px;}
+  .perf::before,.perf::after{content:"";position:absolute;top:50%;transform:translateY(-50%);
+     width:24px;height:24px;border-radius:50%;background:var(--desk-1);}
+  .perf::before{left:-12px;box-shadow:0 0 0 1px #0003 inset;}
+  .perf::after{right:-12px;box-shadow:0 0 0 1px #0003 inset;}
+  .perf .pdash{position:absolute;left:18px;right:18px;top:50%;border-top:2px dashed #00000033;}
+
+  .stub{padding:16px 22px 20px;}
+  .stub-grid{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;}
+  .cd{display:flex;gap:8px;}
+  .cd .unit{text-align:center;min-width:46px;}
+  .cd .num{font-family:'Oswald',sans-serif;font-weight:700;font-size:30px;line-height:1;color:var(--accent);}
+  .cd .u{font-family:'Special Elite',monospace;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-soft);margin-top:3px;}
+  .cd .sep{font-family:'Oswald',sans-serif;font-weight:300;font-size:26px;color:#00000033;align-self:flex-start;}
+
+  /* ---------- section headings ---------- */
+  .sec{margin-top:30px;}
+  .sec-kicker{font-family:'Special Elite',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--accent-soft);text-align:center;display:block;margin-bottom:10px;}
+
+  /* ---------- letter ---------- */
+  .letter{padding:30px 28px 26px;}
+  .letter .greet{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:28px;color:var(--ink);margin:0 0 12px;}
+  .letter p{font-size:21px;line-height:1.5;color:#3a2f22;margin:0 0 15px;text-wrap:pretty;}
+  .letter.is-mono p,.letter.is-mono .greet{font-family:'Special Elite',monospace;font-style:normal;font-size:15px;line-height:1.7;}
+  .letter.is-hand p,.letter.is-hand .greet{font-family:'Caveat',cursive;font-size:27px;line-height:1.35;font-style:normal;}
+  .sign{text-align:right;margin-top:6px;}
+  .sign .by{font-family:'Caveat',cursive;font-size:34px;color:var(--accent);line-height:1;}
+  .sign .role{font-family:'Special Elite',monospace;font-size:9px;letter-spacing:1.5px;color:var(--ink-soft);text-transform:uppercase;}
+
+  /* ---------- album ---------- */
+  .album{padding:26px 20px 30px;}
+  .album-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;}
+  .polaroid{background:#fbf7ec;padding:9px 9px 30px;box-shadow:0 8px 18px -8px rgba(0,0,0,.5);position:relative;}
+  .polaroid image-slot{display:block;width:100%;aspect-ratio:1/1;}
+  .polaroid .cap{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-family:'Caveat',cursive;font-size:18px;color:#4a3f30;}
+  .polaroid.tilt-a{transform:rotate(-2.4deg);}
+  .polaroid.tilt-b{transform:rotate(1.8deg);}
+  .polaroid.tilt-c{transform:rotate(-1.2deg);}
+  .polaroid.tilt-d{transform:rotate(2.6deg);}
+  .tape{position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-3deg);
+     width:54px;height:18px;background:#d9c9a466;border:1px solid #00000014;}
+
+  .couple{padding:8px;background:#fbf7ec;box-shadow:0 10px 22px -10px rgba(0,0,0,.5);transform:rotate(-1.5deg);}
+  .couple image-slot{display:block;width:100%;aspect-ratio:4/3;}
+  .couple .cap{text-align:center;font-family:'Caveat',cursive;font-size:20px;color:#4a3f30;padding:6px 0 4px;}
+
+  /* ---------- finale ---------- */
+  .finale{text-align:center;padding:40px 20px 10px;}
+  .finale .big{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(30px,8vw,42px);line-height:1.12;color:var(--paper);text-shadow:0 2px 18px rgba(0,0,0,.4);text-wrap:balance;}
+  .finale .big b{font-style:normal;font-weight:600;color:var(--accent-soft);}
+  .finale .sub{font-family:'Special Elite',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#d8c7a8;margin-top:18px;opacity:.8;}
+
+  /* ---------- buttons / intro ---------- */
+  .intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+     background:radial-gradient(120% 90% at 50% 0%, #4a3826, #1c1610);
+     transition:opacity .7s ease, visibility .7s;}
+  .intro.gone{opacity:0;visibility:hidden;}
+  .sleeve{position:relative;width:min(86vw,360px);text-align:center;cursor:pointer;}
+  .sleeve .card{position:relative;padding:46px 26px 40px;border-radius:8px;
+     background:linear-gradient(168deg,var(--paper),var(--paper-2));
+     box-shadow:0 40px 70px -24px rgba(0,0,0,.7);transition:transform .7s cubic-bezier(.2,.8,.2,1);}
+  .intro.gone .card{transform:translateY(-130%) rotate(-3deg);}
+  .sleeve .to{font-family:'Special Elite',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--ink-soft);}
+  .sleeve .name{font-family:'Oswald',sans-serif;font-weight:600;font-size:38px;line-height:1;margin:8px 0 4px;text-transform:uppercase;letter-spacing:1px;}
+  .sleeve .nick{font-family:'Caveat',cursive;font-size:26px;color:var(--accent);}
+  .sleeve .open{margin-top:26px;font-family:'Special Elite',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);
+     border:1.5px solid var(--accent);border-radius:40px;padding:9px 20px;display:inline-block;white-space:nowrap;}
+  .sleeve .open .pl{display:inline-block;animation:fly 2.4s ease-in-out infinite;}
+  @keyframes fly{0%,100%{transform:translateX(0);}50%{transform:translateX(5px);}}
+  .seal{position:absolute;top:-16px;right:-10px;width:64px;height:64px;border-radius:50%;
+     background:var(--accent);color:#f4efe2;display:flex;align-items:center;justify-content:center;
+     font-family:'Special Elite',monospace;font-size:8px;letter-spacing:1px;text-align:center;line-height:1.2;
+     transform:rotate(-12deg);box-shadow:0 6px 14px -4px rgba(0,0,0,.5);text-transform:uppercase;}
+
+  .cta-btn{font-family:'Special Elite',monospace;font-size:13px;letter-spacing:2px;text-transform:uppercase;
+     background:var(--accent);color:#f6f0e2;border:none;border-radius:44px;padding:15px 30px;cursor:pointer;
+     box-shadow:0 12px 26px -10px var(--accent);transition:transform .15s, box-shadow .15s;margin-top:26px;}
+  .cta-btn:hover{transform:translateY(-2px);box-shadow:0 18px 32px -10px var(--accent);}
+  .cta-btn .pl{display:inline-block;margin-left:6px;}
+
+  /* content is visible by default (no animation-gated hiding, for reliability) */
+  .rise{opacity:1;transform:none;}
+  @media(prefers-reduced-motion:reduce){
+    .sleeve .open .pl{animation:none;}
+  }
+
+  .credit{text-align:center;margin-top:28px;font-family:'Special Elite',monospace;font-size:9px;letter-spacing:2px;color:#8a7a5f;text-transform:uppercase;}
+</style>
+</head>
+<body>
+  <svg class="skyline" viewBox="0 0 560 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M-40 300 Q 280 120 600 320" fill="none" stroke="#caa86a" stroke-width="1.5" stroke-dasharray="3 9" opacity="0.5"/>
+    <path d="M-40 620 Q 280 460 600 660" fill="none" stroke="#caa86a" stroke-width="1.5" stroke-dasharray="3 9" opacity="0.35"/>
+  </svg>
+
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="image-slot.js"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel">
+/* global React */
+const { useState, useEffect, useRef } = React;
+
+/* ---------------- reveal-on-scroll hook (React-owned, IO-free) ---------------- */
+function useInView() {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let done = false;
+    const check = () => {
+      if (done) return;
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.9 && r.bottom > 0) {
+        done = true; setSeen(true); cleanup();
+      }
+    };
+    const cleanup = () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    requestAnimationFrame(() => { check(); requestAnimationFrame(check); });
+    const t1 = setTimeout(check, 250);
+    const t2 = setTimeout(check, 700);
+    return () => { cleanup(); clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+  return [ref, seen];
+}
+
+/* ---------------- Split-flap destination reveal ---------------- */
+function SplitFlap({ text, active, className }) {
+  const [display, setDisplay] = useState(active ? text : text.replace(/[^ ]/g, "•"));
+  const ranRef = useRef(false);
+  useEffect(() => {
+    if (!active) { setDisplay(text.replace(/[^ ]/g, "•")); return; }
+    if (ranRef.current) { setDisplay(text); return; }
+    ranRef.current = true;
+    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ◧◨▦▩";
+    const start = Date.now();
+    const dur = 1400;
+    const id = setInterval(() => {
+      const p = Math.min(1, (Date.now() - start) / dur);
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] === " ") { out += " "; continue; }
+        if (p * text.length > i) out += text[i];
+        else out += glyphs[Math.floor(Math.random() * glyphs.length)];
+      }
+      setDisplay(out);
+      if (p >= 1) { clearInterval(id); setDisplay(text); }
+    }, 55);
+    const safety = setTimeout(() => { clearInterval(id); setDisplay(text); }, dur + 500);
+    return () => { clearInterval(id); clearTimeout(safety); };
+  }, [active, text]);
+  return <span className={className}>{display}</span>;
+}
+
+/* ---------------- Live countdown ---------------- */
+function useCountdown(target) {
+  const [t, setT] = useState(() => calc(target));
+  useEffect(() => {
+    const id = setInterval(() => setT(calc(target)), 1000);
+    return () => clearInterval(id);
+  }, [target]);
+  return t;
+}
+function calc(target) {
+  const diff = Math.max(0, target - Date.now());
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  return { d, h, m, s };
+}
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function Countdown({ target }) {
+  const { d, h, m, s } = useCountdown(target);
+  const units = [["DÍAS", d], ["HRS", pad(h)], ["MIN", pad(m)], ["SEG", pad(s)]];
+  return (
+    <div className="cd">
+      {units.map((u, i) => (
+        <React.Fragment key={u[0]}>
+          {i > 0 && <span className="sep">:</span>}
+          <div className="unit">
+            <div className="num">{u[1]}</div>
+            <div className="u">{u[0]}</div>
+          </div>
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- Boarding pass ---------------- */
+function BoardingPass({ revealed, airline, nick, target }) {
+  const [ref, seen] = useInView();
+  return (
+    <div ref={ref} className={"paper pass rise" + (seen ? " in" : "")}>
+      <div className="airmail top"></div>
+      <div className="pass-body">
+        <div className="pass-head">
+          <div className="airline osw">
+            {airline}
+            <small>★ PRIMERA CLASE · SOLO PARA DOS ★</small>
+          </div>
+          <div className="class-badge">PASE DE<br/>ABORDAR</div>
+        </div>
+
+        <div className="route">
+          <div>
+            <div className="code">GDL</div>
+            <div className="city">Guadalajara</div>
+          </div>
+          <div className="mid"><span className="l"></span><span className="pl">✈</span><span className="l"></span></div>
+          <div>
+            <div className="code">PVR</div>
+            <div className="city">Pto. Vallarta</div>
+          </div>
+        </div>
+
+        <div className="dest-wrap">
+          <span className="tk-label" style={{ textAlign: "center" }}>Destino</span>
+          <div className="dest">
+            <SplitFlap text="PUERTO" active={revealed} className="flap" />
+            <SplitFlap text="VALLARTA" active={revealed} className="flap" />
+          </div>
+        </div>
+
+        <div className="fields">
+          <div className="field-2">
+            <span className="tk-label">Pasajera</span>
+            <span className="tk-val">SAHIAN “{nick}”</span>
+          </div>
+          <div>
+            <span className="tk-label">Acompañante</span>
+            <span className="tk-val">MAURELIO</span>
+          </div>
+          <div>
+            <span className="tk-label">Sale</span>
+            <span className="tk-val">12 JUN · 2026</span>
+          </div>
+          <div>
+            <span className="tk-label">Regresa</span>
+            <span className="tk-val">16 JUN · 2026</span>
+          </div>
+          <div>
+            <span className="tk-label">Asiento</span>
+            <span className="tk-val">2 — JUNTOS</span>
+          </div>
+        </div>
+
+        <div className="barcode-row">
+          <div className="photo-id">
+            <image-slot id="pass-couple" shape="rect" fit="cover" src="fotos/pase-foto.jpg" placeholder="fotos/pase-foto.jpg"></image-slot>
+          </div>
+          <div style={{ flex: 1 }}>
+            <div className="barcode"></div>
+            <div className="barcode-no" style={{ marginTop: "6px" }}>MOO·MAU·120626·PVR·❤</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="perf"><div className="pdash"></div></div>
+
+      <div className="stub">
+        <div className="stub-grid">
+          <div>
+            <span className="tk-label">Despegamos en</span>
+            <Countdown target={target} />
+          </div>
+          <div style={{ textAlign: "right" }}>
+            <span className="tk-label">Vuelo</span>
+            <span className="tk-val">MM 0612</span>
+          </div>
+        </div>
+      </div>
+      <div className="airmail bot"></div>
+    </div>
+  );
+}
+
+/* ---------------- Letter ---------------- */
+function Letter({ font }) {
+  const cls = "letter " + (font === "Máquina" ? "is-mono" : font === "Manuscrita" ? "is-hand" : "");
+  const [ref, seen] = useInView();
+  return (
+    <div className="sec">
+      <span className="sec-kicker">Una carta antes de volar</span>
+      <div ref={ref} className={"paper " + cls + " rise" + (seen ? " in" : "")}>
+        <p className="greet">Mi Moo,</p>
+        <p>Te conocí cuando esto de la carrera apenas empezaba. Desde entonces te vi desvelarte, estresarte, llorar de cansancio y aun así levantarte al día siguiente a seguir. Hoy ya eres lo que tanto soñaste — y necesito que lo leas en algún lado: <em>estoy orgullosísimo de ti.</em></p>
+        <p>Este viaje es mi forma de decirte <strong>“lo lograste”</strong>. Te lo ganaste con cada examen, cada trasnochada y cada “ya no puedo” que terminaste convirtiendo en “sí pude”. Te lo mereces, Morchis… esto y muchísimo más.</p>
+        <p>Va a ser nuestro <strong>primer vuelo juntos</strong> — sí, los dos muertos de nervios cuando despegue, agarrados de la mano jaja. Pero no se me ocurre con quién más quisiera ver las nubes desde arriba por primera vez.</p>
+        <p>Así que no planees nada. De todo me encargué yo. Tú solo prepárate, haz tu maleta… y acompáñame.</p>
+        <p style={{ marginBottom: "20px" }}>Te amo, Honey.</p>
+        <div className="sign">
+          <div className="by">Maurelio</div>
+          <div className="role">— cara de ratón 🐭</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- School album ---------------- */
+const ALBUM = [
+  { id: "esc-1", cap: "primer día", tilt: "tilt-a" },
+  { id: "esc-2", cap: "la generación", tilt: "tilt-b" },
+  { id: "esc-3", cap: "noche de examen", tilt: "tilt-c" },
+  { id: "esc-4", cap: "tú y tus apuntes", tilt: "tilt-d" },
+  { id: "esc-5", cap: "amigas del alma", tilt: "tilt-b" },
+  { id: "esc-6", cap: "casi titulada", tilt: "tilt-a" },
+  { id: "esc-7", cap: "la toga ✦", tilt: "tilt-c" },
+  { id: "esc-8", cap: "¡lo logró!", tilt: "tilt-d" },
+];
+function Album() {
+  const [ref, seen] = useInView();
+  return (
+    <div className="sec">
+      <span className="sec-kicker">Todo lo que te trajo hasta aquí</span>
+      <div ref={ref} className={"paper album rise" + (seen ? " in" : "")}>
+        <div className="couple" style={{ marginBottom: "20px" }}>
+          <image-slot id="couple-hero" shape="rect" fit="cover" src="fotos/nosotros.jpg" placeholder="fotos/nosotros.jpg"></image-slot>
+          <div className="cap">nosotros ✈</div>
+        </div>
+        <div className="album-grid">
+          {ALBUM.map((p) => (
+            <div className={"polaroid " + p.tilt} key={p.id}>
+              <div className="tape"></div>
+              <image-slot id={p.id} shape="rect" fit="cover" src={`fotos/${p.id}.jpg`} placeholder={`fotos/${p.id}.jpg`}></image-slot>
+              <div className="cap">{p.cap}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Finale ---------------- */
+function Finale() {
+  const [ref, seen] = useInView();
+  return (
+    <div ref={ref} className={"finale rise" + (seen ? " in" : "")}>
+      <div className="big">Solo te pido <b>una</b> cosa:<br/>prepárate, haz tu maleta…<br/><b>y acompáñame.</b></div>
+      <div className="sub">nuestro primer viaje lejos · juntos</div>
+    </div>
+  );
+}
+
+const FLIGHT = new Date(2026, 5, 12, 7, 30, 0).getTime();
+
+const PAPER = {
+  "Crema":  ["#f1e6cf", "#e7d8b8"],
+  "Kraft":  ["#e9d6b0", "#d8bf90"],
+  "Marfil": ["#f4efe2", "#e8dfc9"],
+};
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "#7a2e35",
+  "paper": "Marfil",
+  "letterFont": "Máquina",
+  "intro": true,
+  "airline": "Aerolineas sólo para lic's",
+  "nick": "Moo"
+}/*EDITMODE-END*/;
+
+function Intro({ nick, onOpen }) {
+  const [gone, setGone] = React.useState(false);
+  const open = () => { if (gone) return; setGone(true); setTimeout(onOpen, 350); };
+  return (
+    <div className={"intro" + (gone ? " gone" : "")} onClick={open}>
+      <div className="sleeve" role="button" tabIndex={0}
+           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && open()}>
+        <div className="card">
+          <div className="seal">CON<br/>amor</div>
+          <div className="to">Pase de abordar · para</div>
+          <div className="name osw">SAHIAN</div>
+          <div className="nick">“{nick}”, ábreme 🫶</div>
+          <div className="open"><span className="pl">✈</span>&nbsp; Toca para abrir</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [opened, setOpened] = React.useState(false);
+  const [revealed, setRevealed] = React.useState(false);
+
+  React.useEffect(() => {
+    if (t.intro === false && !opened) { setOpened(true); }
+  }, [t.intro]);
+
+  React.useEffect(() => {
+    if (opened) {
+      const id = setTimeout(() => setRevealed(true), 450);
+      return () => clearTimeout(id);
+    }
+  }, [opened]);
+
+  const paper = PAPER[t.paper] || PAPER.Crema;
+  const wrapStyle = {
+    "--accent": t.accent,
+    "--accent-soft": `color-mix(in oklab, ${t.accent}, #e8d9bb 42%)`,
+    "--paper": paper[0],
+    "--paper-2": paper[1],
+  };
+
+  return (
+    <div style={wrapStyle}>
+      {t.intro && !opened && <Intro nick={t.nick} onOpen={() => setOpened(true)} />}
+
+      <div className="stage">
+        <BoardingPass revealed={revealed} airline={t.airline} nick={t.nick} target={FLIGHT} />
+        <Letter font={t.letterFont} />
+        <Album />
+        <Finale />
+        <div className="credit">hecho con cariño · junio 2026</div>
+      </div>
+
+      <TweaksPanel>
+        <TweakSection label="Estilo del boleto" />
+        <TweakColor label="Color de acento" value={t.accent}
+          options={["#b5462f", "#2f6d6a", "#7a2e35", "#c98a2b"]}
+          onChange={(v) => setTweak("accent", v)} />
+        <TweakRadio label="Tono de papel" value={t.paper}
+          options={["Crema", "Kraft", "Marfil"]}
+          onChange={(v) => setTweak("paper", v)} />
+        <TweakSection label="La carta" />
+        <TweakRadio label="Tipografía" value={t.letterFont}
+          options={["Serif", "Máquina", "Manuscrita"]}
+          onChange={(v) => setTweak("letterFont", v)} />
+        <TweakSection label="Detalles" />
+        <TweakToggle label="Animación de apertura" value={t.intro}
+          onChange={(v) => setTweak("intro", v)} />
+        <TweakText label="Apodo" value={t.nick}
+          onChange={(v) => setTweak("nick", v)} />
+        <TweakText label="Nombre de la aerolínea" value={t.airline}
+          onChange={(v) => setTweak("airline", v)} />
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

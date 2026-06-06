@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find C:UsersE029863Desktopproyectograduación -type f -name *)"
+    ]
+  }
+}
